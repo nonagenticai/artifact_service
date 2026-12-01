@@ -10,7 +10,7 @@
 # them to work; metadata, manifest and health routes work without one.
 services:
   db:
-    image: postgres:18
+    image: postgres:19
     environment:
       POSTGRES_DB: artifact_registry
       POSTGRES_USER: postgres
