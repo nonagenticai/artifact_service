@@ -130,7 +130,7 @@ PUBLIC_ENDPOINTS = {
 }
 
 # Protected path prefixes
-PROTECTED_PREFIXES = {"/projects", "/artifacts", "/api/artifacts"}
+PROTECTED_PREFIXES = {"/projects", "/artifacts", "/api/artifacts", "/api/artifact-purge"}
 
 #: Sent as the 400 body message whenever a CLIENT-SUPPLIED X-Tenant-Id is not a
 #: uuid. Fixed text: it must not echo the rejected value back to the caller.

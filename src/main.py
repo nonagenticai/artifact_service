@@ -22,7 +22,7 @@ from metrics_server import start_metrics_server, stop_metrics_server
 from middleware.logging import RequestLoggingMiddleware
 from middleware.request_id import RequestIdMiddleware
 from middleware.security_headers import SecurityHeadersMiddleware
-from routes import artifacts, health
+from routes import artifacts, health, purge
 from telemetry import setup_telemetry
 from tenant_guc import rls_startup_check
 
@@ -402,6 +402,7 @@ async def global_exception_handler(request: Request, exc: Exception) -> JSONResp
 app.include_router(health.router)
 app.include_router(artifacts.router)
 app.include_router(artifacts.cross_project_router)
+app.include_router(purge.router)
 
 
 @app.get(
