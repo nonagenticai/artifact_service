@@ -83,11 +83,11 @@ class TestDsnResolution:
         assert os.environ["TEST_DATABASE_URL"] == root_conftest.TEST_DATABASE_URL
 
 
-async def test_the_session_database_is_postgres_18(pg_engine) -> None:
-    """Whatever the source (env or the auto-started container), it is real PG 18."""
+async def test_the_session_database_is_postgres_19(pg_engine) -> None:
+    """Whatever the source (env or the auto-started container), it is real PG 19."""
     async with pg_engine.connect() as conn:
         version = (await conn.execute(text("SHOW server_version_num"))).scalar_one()
-    assert int(version) // 10000 == 18
+    assert int(version) // 10000 == 19
 
 
 class TestThereIsExactlyOneDsnResolution:
