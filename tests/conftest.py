@@ -446,7 +446,7 @@ def _resolve_test_database_url() -> str | None:
     return None
 
 
-_PG_IMAGE = "postgres:18"
+_PG_IMAGE = "postgres:19"
 _PG_DB = "artifact_test"
 _PG_PASSWORD = "artifact-test"  # pragma: allowlist secret
 _PG_READY_TIMEOUT_S = 90
