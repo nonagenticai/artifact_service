@@ -41,6 +41,9 @@ EXPECTED_OPERATION_IDS: frozenset[str] = frozenset(
         "update_artifact_metadata",
         "render_artifact",
         "artifacts_render_cross_project",
+        # Tenant erasure (owner decision 2026-12-01)
+        "artifact_purge_plan",
+        "artifact_purge_execute",
     }
 )
 

@@ -131,6 +131,18 @@ class StorageService:
 
         logger.info(f"Deleted file: {storage_key}")
 
+    def list_files(self, prefix: str, max_keys: int = 1000) -> list[str]:
+        """Object keys under ``prefix`` in the bucket (the tenant-purge derived-render sweep)."""
+        client = self._get_client()
+
+        response = client.get(
+            f"/api/files/{self.bucket}",
+            params={"prefix": prefix, "recursive": "true", "max_keys": max_keys},
+        )
+        response.raise_for_status()
+        files = response.json().get("files", [])
+        return [f["object_key"] for f in files]
+
     def file_exists(self, storage_key: str) -> bool:
         """Check if a file exists in storage."""
         client = self._get_client()
