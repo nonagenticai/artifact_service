@@ -10,9 +10,10 @@
 # this repository is arbitrary untrusted code inside the private network.
 #
 # Scope, stated honestly: this gate lints, format-checks and tests the service against a throwaway
-# PostgreSQL 18 container, and builds the image. It does NOT deploy and does NOT push to a
-# registry — a public repo must never hold a credential that can publish into a private registry,
-# where any fork PR could reach it.
+# PostgreSQL 19 container, and builds the image. On a push to `main` it also publishes that image
+# to ghcr.io with the workflow's own GITHUB_TOKEN (`packages: write`) — the public registry, never
+# the private one: a public repo must never hold a credential that can publish into a private
+# registry, where any fork PR could reach it. Deployment is Flux's job (gitops tracks the ghcr image).
 name: ci
 
 on:
@@ -23,7 +24,8 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Never cancel a main run: its build job is what publishes the image.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
@@ -97,7 +99,29 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # The only write this workflow may do: publish to the public ghcr package.
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMG: artifact-service:ci
     steps:
       - uses: actions/checkout@v7
       - name: build the image against public base images
-        run: docker build --target production --build-arg BASE_REGISTRY=docker.io -t artifact-service:ci .
+        run: docker build --target production --build-arg BASE_REGISTRY=docker.io -t "$IMG" .
+      # Main only, and only when the repository variable opts in. A fork PR never receives a token
+      # with write scope, so it can never publish. Tag scheme: sha-<7> names the commit, main-<run>
+      # names the run, latest is what the cluster's Flux ImagePolicy reflects.
+      - name: push to ghcr.io (main only)
+        if: ${{ vars.PUBLISH_IMAGE == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+        run: |
+          set -euo pipefail
+          ref="ghcr.io/${{ github.repository }}"
+          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          sha="sha-${GITHUB_SHA::7}"
+          run="$(printf 'main-%06d' "${{ github.run_number }}")"
+          for tag in "$sha" "$run" latest; do
+            docker tag "$IMG" "$ref:$tag"
+            docker push "$ref:$tag"
+          done
+          echo "pushed $ref:$sha $ref:$run $ref:latest"
